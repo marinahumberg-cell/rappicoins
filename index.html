@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RappiCoins — Programa de Fidelidade</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#FF441F;--green:#29d884;--yellow:#FBDC25;--red:#FF4242;--purple:#5e00be;
+  --dark:#2e2c36;--gray:#6a696e;--gray-light:#e6ebf1;--bg:#f7f8f9;--white:#fff;
+  --shadow:0 2px 8px rgba(0,0,0,.09);--shadow-md:0 4px 16px rgba(0,0,0,.13);
+  --radius:12px;--radius-sm:8px;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh;font-size:14px}
+
+/* ===== LOGIN ===== */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#FF441F 0%,#ff6a3d 100%)}
+.login-card{background:#fff;border-radius:var(--radius);padding:32px 32px 28px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.login-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.login-logo-block{display:flex;flex-direction:column}
+.rappi-logo{font-size:30px;font-weight:900;color:var(--orange);letter-spacing:-1px;line-height:1}
+.coins-sub{font-size:10px;color:var(--gray);font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-top:1px}
+.login-lang{display:flex;gap:3px;background:var(--bg);padding:3px;border-radius:7px}
+.login-lang button{padding:3px 9px;border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:var(--gray);cursor:pointer;border-radius:5px;transition:all .15s}
+.login-lang button.active{background:var(--orange);color:#fff}
+.login-hero{text-align:center;margin-bottom:20px}
+.login-coin{font-size:40px;margin-bottom:6px}
+.login-title{font-size:19px;font-weight:800;margin-bottom:3px}
+.login-subtitle{font-size:12px;color:var(--gray)}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:var(--dark);text-transform:uppercase;letter-spacing:.5px}
+.form-group input{width:100%;padding:11px 13px;border:2px solid var(--gray-light);border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;outline:none;transition:border-color .2s;color:var(--dark)}
+.form-group input:focus{border-color:var(--orange)}
+.btn-primary{width:100%;padding:13px;background:var(--orange);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;transition:background .2s;margin-top:4px;letter-spacing:.3px}
+.btn-primary:hover{background:#e03a15}
+.login-forgot{text-align:center;margin-top:12px;font-size:11px;color:var(--gray)}
+.login-forgot a{color:var(--orange);text-decoration:none;font-weight:700}
+.login-demo{margin-top:12px;padding-top:10px;border-top:1px solid var(--gray-light);text-align:center;font-size:10px;color:#bbb}
+
+/* ===== HEADER ===== */
+#mainApp{display:none}
+header{background:var(--orange);color:#fff;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(255,68,31,.3)}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;height:54px;padding:0 18px;gap:10px}
+.header-logo{font-size:20px;font-weight:900;color:#fff;white-space:nowrap;display:flex;align-items:center;gap:6px;letter-spacing:-.5px}
+.header-logo .sub{font-size:12px;font-weight:600;opacity:.85}
+.hspacer{flex:1}
+.header-user{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap}
+.avatar{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:14px}
+.coins-badge{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.15);padding:5px 12px;border-radius:20px;font-weight:800;font-size:13px;white-space:nowrap}
+.lang-sw{display:flex;gap:2px;background:rgba(0,0,0,.15);padding:3px;border-radius:6px}
+.lang-btn{padding:3px 8px;border:none;background:transparent;color:rgba(255,255,255,.7);font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;border-radius:4px;transition:all .15s}
+.lang-btn.active{background:#fff;color:var(--orange)}
+.help-btn{background:rgba(0,0,0,.15);border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;font-weight:800;font-family:'Nunito',sans-serif}
+.help-btn:hover{background:rgba(0,0,0,.3)}
+.logout-btn{background:rgba(0,0,0,.15);border:none;color:#fff;padding:5px 10px;border-radius:6px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;transition:background .2s}
+.logout-btn:hover{background:rgba(0,0,0,.3)}
+
+/* ===== TABS ===== */
+.tab-nav{background:#fff;border-bottom:2px solid var(--gray-light);position:sticky;top:54px;z-index:99}
+.tab-nav-inner{max-width:1200px;margin:0 auto;display:flex;padding:0 18px}
+.tab-btn{padding:10px 18px;border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--gray);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s;white-space:nowrap}
+.tab-btn.active{color:var(--orange);border-bottom-color:var(--orange)}
+
+/* ===== CONTENT ===== */
+.content{max-width:1200px;margin:0 auto;padding:18px 18px}
+
+/* ===== CAROUSEL ===== */
+.carousel-wrap{position:relative;border-radius:var(--radius);overflow:hidden;margin-bottom:16px;aspect-ratio:3.5/1}
+@media(max-width:600px){.carousel-wrap{aspect-ratio:2.5/1}}
+.c-slides{display:flex;height:100%;transition:transform .45s cubic-bezier(.25,.46,.45,.94)}
+.c-slide{min-width:100%;height:100%;display:flex;align-items:center;padding:28px 44px;position:relative;overflow:hidden}
+.c-slide::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.s1{background:linear-gradient(135deg,#1a1a2e,#0f3460)}
+.s2{background:linear-gradient(135deg,#134e5e,#1a8e5f)}
+.s3{background:linear-gradient(135deg,#3d1c8b,#FF441F)}
+.slide-content{position:relative;z-index:1;color:#fff;max-width:60%}
+.slide-badge{display:inline-block;background:var(--yellow);color:var(--dark);font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.slide-title{font-size:22px;font-weight:900;line-height:1.2;margin-bottom:7px}
+.slide-sub{font-size:12px;opacity:.9;margin-bottom:14px;font-weight:600;line-height:1.5}
+.slide-cta{background:var(--orange);color:#fff;border:none;padding:8px 18px;border-radius:6px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:background .2s}
+.slide-cta:hover{background:#e03a15}
+.slide-emoji{position:absolute;right:44px;top:50%;transform:translateY(-50%);font-size:64px;opacity:.75;z-index:1}
+.c-prev,.c-next{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);transition:background .2s}
+.c-prev{left:10px}.c-next{right:10px}
+.c-prev:hover,.c-next:hover{background:rgba(255,255,255,.4)}
+.c-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2}
+.c-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);border:none;cursor:pointer;transition:all .2s}
+.c-dot.active{background:#fff;transform:scale(1.4)}
+
+/* ===== GRID LAYOUTS ===== */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}}
+
+/* ===== CARDS ===== */
+.card{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.card-title{font-size:13px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.5px;color:var(--gray)}
+
+/* ===== STAT CARDS ===== */
+.stat-card{background:#fff;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
+.stat-icon{font-size:30px;line-height:1}
+.stat-label{font-size:10px;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.stat-value{font-size:22px;font-weight:900;line-height:1}
+.stat-value.orange{color:var(--orange)}
+.stat-value.green{color:var(--green)}
+
+/* ===== GAMIFICATION CARDS ===== */
+.gamif-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:768px){.gamif-row{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.gamif-row{grid-template-columns:1fr}}
+
+.rank-card{background:linear-gradient(135deg,#2e2c36,#3d3a4a);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-md);color:#fff}
+.rank-card .card-label{font-size:10px;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.rank-number{font-size:32px;font-weight:900;line-height:1;color:var(--yellow)}
+.rank-sub{font-size:11px;opacity:.7;margin-top:2px}
+.rank-badge{display:inline-block;background:rgba(251,220,37,.2);color:var(--yellow);font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;margin-top:6px}
+
+.goal-card{background:#fff;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px}
+.goal-ring{position:relative;width:54px;height:54px;flex-shrink:0}
+.goal-ring svg{transform:rotate(-90deg)}
+.goal-ring .ring-bg{fill:none;stroke:var(--gray-light);stroke-width:5}
+.goal-ring .ring-fill{fill:none;stroke:var(--green);stroke-width:5;stroke-linecap:round;stroke-dasharray:138;stroke-dashoffset:27;transition:stroke-dashoffset 1s}
+.goal-ring .ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:var(--dark)}
+.goal-label{font-size:10px;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.goal-value{font-size:18px;font-weight:900;color:var(--dark)}
+.goal-sub{font-size:10px;color:var(--green);font-weight:700;margin-top:2px}
+
+.badges-card{background:#fff;border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.badges-label{font-size:10px;color:var(--gray);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.badge-list{display:flex;gap:8px;flex-wrap:wrap}
+.badge-item{display:flex;flex-direction:column;align-items:center;gap:2px}
+.badge-icon{font-size:24px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.15))}
+.badge-name{font-size:9px;color:var(--gray);font-weight:700;text-align:center;white-space:nowrap}
+.badge-item.locked .badge-icon{filter:grayscale(1) opacity(.35)}
+.badge-item.locked .badge-name{color:var(--gray-light)}
+
+/* ===== PROGRESS ===== */
+.tier-track{display:flex;justify-content:space-between;margin-bottom:8px}
+.tier-item{text-align:center;flex:1}
+.tier-icon{font-size:18px}
+.tier-name{font-size:10px;color:var(--gray);font-weight:700;margin-top:2px}
+.tier-item.current .tier-name{color:var(--orange);font-weight:800}
+.prog-outer{height:8px;background:var(--gray-light);border-radius:8px}
+.prog-inner{height:100%;background:linear-gradient(90deg,var(--orange),var(--yellow));border-radius:8px;width:62%}
+.prog-text{font-size:11px;color:var(--gray);text-align:right;margin-top:4px;font-weight:600}
+
+/* ===== TABLE ===== */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 12px;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--gray);font-weight:800;border-bottom:2px solid var(--gray-light);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--gray-light);font-weight:600}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,68,31,.02)}
+.v-badge{display:inline-flex;align-items:center;gap:4px;background:var(--bg);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.coins-earned{font-weight:800;color:var(--orange)}
+
+/* ===== COMO JUNTAR ===== */
+.hero-juntar{background:linear-gradient(135deg,var(--orange),#ff6a3d);border-radius:var(--radius);padding:28px 32px;color:#fff;text-align:center;margin-bottom:14px}
+.hero-juntar h1{font-size:24px;font-weight:900;margin-bottom:8px}
+.hero-juntar p{font-size:13px;opacity:.9;max-width:480px;margin:0 auto 16px;line-height:1.5;font-weight:600}
+.rule-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(0,0,0,.2);color:#fff;padding:9px 22px;border-radius:100px;font-size:15px;font-weight:800}
+.mult-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.mult-card{background:#fff;border-radius:var(--radius);padding:16px 12px;box-shadow:var(--shadow);text-align:center;transition:transform .2s}
+.mult-card:hover{transform:translateY(-3px)}
+.mult-icon{font-size:28px;margin-bottom:6px}
+.mult-name{font-size:11px;font-weight:700;margin-bottom:6px;line-height:1.4;color:var(--dark)}
+.mult-badge{display:inline-block;background:var(--orange);color:#fff;font-size:11px;font-weight:800;padding:2px 10px;border-radius:20px}
+.mult-badge.x2{background:#7B5EA7}
+.mult-badge.x4{background:#D4AF37;color:var(--dark)}
+.mult-coins{font-size:10px;color:var(--gray);margin-top:4px;font-weight:600}
+.note-box{font-size:11px;color:var(--gray);line-height:1.6;background:var(--bg);padding:10px 14px;border-radius:var(--radius-sm);font-weight:600}
+
+/* ===== STORE ===== */
+.section-title{font-size:16px;font-weight:900;margin:16px 0 10px;display:flex;align-items:center;gap:7px}
+.prod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:8px}
+.prod-card{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);text-align:center;transition:transform .2s,box-shadow .2s}
+.prod-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.prod-icon{font-size:38px;margin-bottom:8px}
+.prod-name{font-size:12px;font-weight:800;margin-bottom:4px}
+.prod-desc{font-size:10px;color:var(--gray);margin-bottom:10px;line-height:1.5;font-weight:600}
+.prod-price{font-size:15px;font-weight:900;color:var(--orange);margin-bottom:10px}
+.btn-resgate{width:100%;padding:8px;background:var(--orange);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;transition:background .2s}
+.btn-resgate:hover{background:#e03a15}
+.btn-resgate:disabled{background:var(--gray-light);color:var(--gray);cursor:not-allowed}
+
+/* ===== VEHICLES ===== */
+.vehicle-banner{background:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);display:grid;grid-template-columns:58px 1fr auto;gap:14px;align-items:center;margin-bottom:10px;transition:transform .2s;position:relative;overflow:hidden}
+.vehicle-banner::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--orange)}
+.vehicle-banner.gold-v::before{background:#D4AF37}
+.vehicle-banner:hover{transform:translateX(3px)}
+.v-icon{font-size:44px;text-align:center}
+.v-name{font-size:14px;font-weight:800;margin-bottom:2px}
+.v-sub{font-size:11px;color:var(--gray);font-weight:600}
+.v-right{text-align:right}
+.v-price{font-size:16px;font-weight:900;color:var(--orange);white-space:nowrap}
+.v-price.gold{color:#D4AF37}
+.v-btns{display:flex;gap:6px;justify-content:flex-end;margin-top:7px;flex-wrap:wrap}
+.btn-v{padding:6px 14px;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;transition:all .2s;border:none;white-space:nowrap}
+.btn-v.pri{background:var(--orange);color:#fff}
+.btn-v.pri:hover{background:#e03a15}
+.btn-v.sec{background:#fff;color:var(--orange);border:2px solid var(--orange)}
+.btn-v.sec:hover{background:var(--orange);color:#fff}
+.badge-prize{position:absolute;top:8px;right:8px;background:linear-gradient(135deg,#D4AF37,#F5CB5C);color:var(--dark);font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+.modal-box{background:#fff;border-radius:var(--radius);padding:28px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center;animation:mIn .2s ease}
+@keyframes mIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-icon{font-size:44px;margin-bottom:10px}
+.modal-title{font-size:17px;font-weight:800;margin-bottom:6px}
+.modal-text{font-size:12px;color:var(--gray);margin-bottom:18px;line-height:1.6;font-weight:600}
+.modal-btns{display:flex;gap:8px}
+.modal-btns button{flex:1;padding:11px;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:all .2s}
+.btn-cancel{background:#fff;color:var(--gray);border:2px solid var(--gray-light)}
+.btn-cancel:hover{border-color:var(--gray)}
+.btn-confirm{background:var(--orange);color:#fff;border:none}
+.btn-confirm:hover{background:#e03a15}
+.btn-confirm:disabled{background:var(--gray-light);color:var(--gray);cursor:not-allowed}
+
+/* ===== HELP MODAL ===== */
+.help-content{text-align:left}
+.help-content h3{font-size:14px;font-weight:800;color:var(--orange);margin:12px 0 6px}
+.help-content p,.help-content li{font-size:12px;color:var(--gray);font-weight:600;line-height:1.6}
+.help-content ul{padding-left:16px}
+.help-content .help-contact{margin-top:14px;background:var(--bg);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.help-content .help-contact p{font-size:13px;font-weight:700;color:var(--dark)}
+.help-content .help-contact span{font-size:12px;color:var(--gray)}
+
+/* ===== FINANCING TABLE ===== */
+.fin-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11px}
+.fin-table th{background:var(--bg);padding:7px 10px;font-size:9px;text-transform:uppercase;color:var(--gray);font-weight:800;border:none}
+.fin-table td{padding:8px 10px;border-bottom:1px solid var(--gray-light);text-align:center;font-weight:700}
+.fin-table tr:last-child td{border:none}
+.fin-highlight td{font-weight:900;color:var(--orange);background:rgba(255,68,31,.04)}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--green);color:var(--dark);padding:11px 18px;border-radius:var(--radius-sm);font-weight:800;font-size:13px;box-shadow:var(--shadow-md);z-index:2000;display:flex;align-items:center;gap:8px;animation:tIn .3s ease;max-width:280px}
+@keyframes tIn{from{transform:translateX(80px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tOut{from{transform:translateX(0);opacity:1}to{transform:translateX(80px);opacity:0}}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .header-user span.uname{display:none}
+  .slide-title{font-size:17px}.slide-emoji{display:none}
+  .hero-juntar{padding:20px 18px}.hero-juntar h1{font-size:20px}
+  .vehicle-banner{grid-template-columns:44px 1fr}.v-right{grid-column:1/-1;text-align:left}
+  .tab-btn{padding:9px 10px;font-size:11px}
+  .login-card{padding:24px 20px}
+  .content{padding:14px}
+  .gamif-row{grid-template-columns:1fr 1fr}
+}
+@media(max-width:400px){.gamif-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-top">
+      <div class="login-logo-block">
+        <div class="rappi-logo">rappi</div>
+        <div class="coins-sub">RappiCoins</div>
+      </div>
+      <div class="login-lang">
+        <button class="active" onclick="loginSetLang('pt')">PT</button>
+        <button onclick="loginSetLang('es')">ES</button>
+        <button onclick="loginSetLang('en')">EN</button>
+      </div>
+    </div>
+    <div class="login-hero">
+      <div class="login-coin">🪙</div>
+      <h1 class="login-title" data-i18n="login_title">Bem-vindo, entregador!</h1>
+      <p class="login-subtitle" data-i18n="login_sub">Acesse sua conta para ver seus RappiCoins</p>
+    </div>
+    <div class="form-group">
+      <label data-i18n="login_phone">Telefone ou e-mail</label>
+      <input type="text" id="loginField" placeholder="+55 11 9 9999-9999">
+    </div>
+    <div class="form-group">
+      <label data-i18n="login_pass">Senha</label>
+      <input type="password" id="passField" placeholder="••••••••">
+    </div>
+    <button class="btn-primary" onclick="doLogin()" data-i18n="login_btn">Entrar</button>
+    <p class="login-forgot"><a href="#" onclick="return false" data-i18n="login_forgot">Esqueci minha senha</a></p>
+    <div class="login-demo" data-i18n="login_demo">Demo: qualquer usuário/senha funciona</div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="mainApp">
+
+  <header>
+    <div class="header-inner">
+      <div class="header-logo">
+        <span>rappi</span>
+        <span style="opacity:.4">|</span>
+        <span class="sub">🪙 RappiCoins</span>
+      </div>
+      <div class="hspacer"></div>
+      <div class="header-user">
+        <div class="avatar">👤</div>
+        <span class="uname" id="headerName">João Silva</span>
+      </div>
+      <div class="coins-badge">
+        <span style="color:var(--yellow)">🪙</span>
+        <span id="headerCoins">1.250</span>
+        <span style="opacity:.7;font-size:10px">coins</span>
+      </div>
+      <div class="lang-sw">
+        <button class="lang-btn active" onclick="setLang('pt')">PT</button>
+        <button class="lang-btn" onclick="setLang('es')">ES</button>
+        <button class="lang-btn" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="help-btn" onclick="openHelp()" title="Central de Ajuda">?</button>
+      <button class="logout-btn" onclick="doLogout()" data-i18n="logout">Sair</button>
+    </div>
+  </header>
+
+  <nav class="tab-nav">
+    <div class="tab-nav-inner">
+      <button class="tab-btn active" onclick="showTab('inicio')" id="tbInicio" data-i18n="tab_inicio">🏠 Início</button>
+      <button class="tab-btn" onclick="showTab('juntar')" id="tbJuntar" data-i18n="tab_juntar">💰 Como Juntar</button>
+      <button class="tab-btn" onclick="showTab('loja')" id="tbLoja" data-i18n="tab_loja">🏪 Loja de Resgates</button>
+    </div>
+  </nav>
+
+  <!-- INÍCIO -->
+  <div id="paneInicio" class="content">
+
+    <!-- CAROUSEL -->
+    <div class="carousel-wrap">
+      <div class="c-slides" id="cSlides">
+        <div class="c-slide s1">
+          <div class="slide-content">
+            <div class="slide-badge" data-i18n="s1_badge">🎓 Parceiro Educacional</div>
+            <div class="slide-title" data-i18n="s1_title">Faculdade com desconto exclusivo</div>
+            <div class="slide-sub" data-i18n="s1_sub">Mensalidade reduzida + flexibilidade de horário para entregadores Rappi.</div>
+            <button class="slide-cta" data-i18n="s1_cta">Saiba mais</button>
+          </div>
+          <div class="slide-emoji">🎓</div>
+        </div>
+        <div class="c-slide s2">
+          <div class="slide-content">
+            <div class="slide-badge" data-i18n="s2_badge">💳 Parceiro Financeiro</div>
+            <div class="slide-title" data-i18n="s2_title">Finance sua moto com as melhores taxas</div>
+            <div class="slide-sub" data-i18n="s2_sub">Use seus RappiCoins como entrada. Aprovação rápida, sem burocracia.</div>
+            <button class="slide-cta" data-i18n="s2_cta">Simular agora</button>
+          </div>
+          <div class="slide-emoji">🏍️</div>
+        </div>
+        <div class="c-slide s3">
+          <div class="slide-content">
+            <div class="slide-badge" data-i18n="s3_badge">🌍 Curso de Idiomas</div>
+            <div class="slide-title" data-i18n="s3_title">Aprenda inglês e avance na carreira</div>
+            <div class="slide-sub" data-i18n="s3_sub">Certificado internacional reconhecido. Estude no seu ritmo.</div>
+            <button class="slide-cta" data-i18n="s3_cta">Começar grátis</button>
+          </div>
+          <div class="slide-emoji">🌍</div>
+        </div>
+      </div>
+      <button class="c-prev" onclick="cMove(-1)">‹</button>
+      <button class="c-next" onclick="cMove(1)">›</button>
+      <div class="c-dots">
+        <button class="c-dot active" onclick="cGo(0)"></button>
+        <button class="c-dot" onclick="cGo(1)"></button>
+        <button class="c-dot" onclick="cGo(2)"></button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="grid-3">
+      <div class="stat-card">
+        <div class="stat-icon">🪙</div>
+        <div><div class="stat-label" data-i18n="stat_coins">RappiCoins disponíveis</div><div class="stat-value orange" id="statCoins">1.250</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div><div class="stat-label" data-i18n="stat_deliveries">Total de entregas</div><div class="stat-value">482</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div><div class="stat-label" data-i18n="stat_month">Coins este mês</div><div class="stat-value green">+320</div></div>
+      </div>
+    </div>
+
+    <!-- GAMIFICATION ROW -->
+    <div class="gamif-row">
+      <div class="rank-card">
+        <div class="rank-label" data-i18n="rank_label">🏆 Ranking da semana</div>
+        <div class="rank-number">#47</div>
+        <div class="rank-sub" data-i18n="rank_sub">de 1.284 entregadores na sua região</div>
+        <div class="rank-badge" data-i18n="rank_badge">↑ Subiu 12 posições hoje</div>
+      </div>
+      <div class="goal-card">
+        <div class="goal-ring">
+          <svg width="54" height="54" viewBox="0 0 54 54">
+            <circle class="ring-bg" cx="27" cy="27" r="22"/>
+            <circle class="ring-fill" cx="27" cy="27" r="22"/>
+          </svg>
+          <div class="ring-text">8/10</div>
+        </div>
+        <div>
+          <div class="goal-label" data-i18n="goal_label">Meta do dia</div>
+          <div class="goal-value">8 <span style="font-size:12px;color:var(--gray);font-weight:700" data-i18n="goal_of">de 10</span></div>
+          <div class="goal-sub" data-i18n="goal_sub">+20 coins ao completar!</div>
+        </div>
+      </div>
+      <div class="badges-card">
+        <div class="badges-label" data-i18n="badges_label">Suas conquistas</div>
+        <div class="badge-list">
+          <div class="badge-item"><div class="badge-icon">🔥</div><div class="badge-name" data-i18n="b1">7 dias seguidos</div></div>
+          <div class="badge-item"><div class="badge-icon">⚡</div><div class="badge-name" data-i18n="b2">Super Rápido</div></div>
+          <div class="badge-item"><div class="badge-icon">⭐</div><div class="badge-name" data-i18n="b3">Top Avaliado</div></div>
+          <div class="badge-item locked"><div class="badge-icon">💎</div><div class="badge-name" data-i18n="b4">Diamante</div></div>
+          <div class="badge-item locked"><div class="badge-icon">🚀</div><div class="badge-name" data-i18n="b5">100 entregas</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="card">
+      <div class="card-title">🏆 <span data-i18n="prog_title">Nível atual</span></div>
+      <div class="tier-track">
+        <div class="tier-item"><div class="tier-icon">🥉</div><div class="tier-name" data-i18n="tier_b">Bronze</div></div>
+        <div class="tier-item current"><div class="tier-icon">🥈</div><div class="tier-name" data-i18n="tier_s">Prata ✓</div></div>
+        <div class="tier-item"><div class="tier-icon">🥇</div><div class="tier-name" data-i18n="tier_g">Ouro</div></div>
+        <div class="tier-item"><div class="tier-icon">💎</div><div class="tier-name" data-i18n="tier_d">Diamante</div></div>
+      </div>
+      <div class="prog-outer"><div class="prog-inner"></div></div>
+      <div class="prog-text" data-i18n="prog_text">1.250 / 2.000 coins para Ouro</div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="card">
+      <div class="card-title">📋 <span data-i18n="hist_title">Histórico de entregas</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_date">Data</th>
+              <th data-i18n="th_order">Pedido</th>
+              <th data-i18n="th_store">Loja</th>
+              <th data-i18n="th_vert">Vertical</th>
+              <th data-i18n="th_dist">Dist.</th>
+              <th data-i18n="th_coins">Coins</th>
+            </tr>
+          </thead>
+          <tbody id="histTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMO JUNTAR -->
+  <div id="paneJuntar" class="content" style="display:none">
+    <div class="hero-juntar">
+      <h1 data-i18n="j_title">Aprenda a juntar RappiCoins! 🪙</h1>
+      <p data-i18n="j_sub">A cada entrega completa você acumula moedas. Algumas categorias valem até 4x mais!</p>
+      <div class="rule-badge">🪙 <span data-i18n="j_rule">1 entrega = 10 RappiCoins (base)</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚡ <span data-i18n="j_mult_title">Sistema de Multiplicadores</span></div>
+      <div class="mult-grid" id="multGrid"></div>
+      <div class="note-box" data-i18n="j_note">💡 Supermercados com muitos itens recebem multiplicador maior pela complexidade do picking.</div>
+    </div>
+  </div>
+
+  <!-- LOJA -->
+  <div id="paneLoja" class="content" style="display:none">
+    <div class="section-title">💳 <span data-i18n="l_creditos">RappiCréditos</span></div>
+    <div class="prod-grid" id="gridCreditos"></div>
+    <div class="section-title">🎓 <span data-i18n="l_edu">Educação</span></div>
+    <div class="prod-grid" id="gridEdu"></div>
+    <div class="section-title">🛠️ <span data-i18n="l_equip">Equipamentos de Trabalho</span></div>
+    <div class="prod-grid" id="gridEquip"></div>
+    <div class="section-title">🛵 <span data-i18n="l_veic">Veículos</span></div>
+    <div id="gridVeic"></div>
+  </div>
+
+</div><!-- /mainApp -->
+
+<!-- RESGATE MODAL -->
+<div id="modalResgate" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-icon" id="mIcon">🪙</div>
+    <h2 class="modal-title" id="mTitle"></h2>
+    <p class="modal-text" id="mText"></p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()" data-i18n="m_cancel">Cancelar</button>
+      <button class="btn-confirm" id="mConfirm" onclick="confirmResgate()" data-i18n="m_confirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- FINANCING MODAL -->
+<div id="modalFin" class="modal-overlay" style="display:none">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-icon">💳</div>
+    <h2 class="modal-title" id="finTitle"></h2>
+    <p class="modal-text" id="finSub"></p>
+    <table class="fin-table" id="finTable"></table>
+    <div class="modal-btns" style="margin-top:12px">
+      <button class="btn-cancel" onclick="closeFin()" data-i18n="m_cancel">Cancelar</button>
+      <button class="btn-confirm" onclick="closeFin()" data-i18n="fin_interest">Tenho interesse!</button>
+    </div>
+  </div>
+</div>
+
+<!-- HELP MODAL -->
+<div id="modalHelp" class="modal-overlay" style="display:none">
+  <div class="modal-box" style="max-width:440px;text-align:left">
+    <div class="modal-icon" style="text-align:center">🆘</div>
+    <h2 class="modal-title" style="text-align:center" data-i18n="help_title">Central de Ajuda</h2>
+    <div class="help-content" id="helpContent"></div>
+    <div class="modal-btns" style="margin-top:16px">
+      <button class="btn-confirm" onclick="closeHelp()" data-i18n="help_close" style="flex:none;width:100%">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+let coins = 1250;
+let lang = 'pt';
+const names = {pt:'João Silva', es:'Carlos Ramírez', en:'John Smith'};
+
+const history = [
+  {date:'14/03/2026', order:'#8821', store:"McDonald's",  em:'🍔', vert:{pt:'Restaurantes',es:'Restaurantes',en:'Restaurants'}, dist:'3,2 km', c:10},
+  {date:'13/03/2026', order:'#8799', store:'Pão de Açúcar',em:'🛒', vert:{pt:'Supermercados',es:'Supermercados',en:'Supermarkets'}, dist:'5,1 km', c:20},
+  {date:'13/03/2026', order:'#8788', store:'Droga Raia',   em:'💊', vert:{pt:'Farmácias',es:'Farmacias',en:'Pharmacies'}, dist:'1,8 km', c:10},
+  {date:'12/03/2026', order:'#8750', store:'Rappi Turbo',  em:'⚡', vert:{pt:'Turbo',es:'Turbo',en:'Turbo'}, dist:'0,9 km', c:10},
+  {date:'12/03/2026', order:'#8731', store:'Grand Cru',    em:'🍷', vert:{pt:'Licores',es:'Licores',en:'Liquor'}, dist:'4,3 km', c:10},
+  {date:'11/03/2026', order:'#8712', store:'PetLove',      em:'🐾', vert:{pt:'Lojas de Pets',es:'Mascotas',en:'Pet Stores'}, dist:'2,7 km', c:10},
+  {date:'11/03/2026', order:'#8701', store:'Extra',        em:'🛒', vert:{pt:'Supermercados',es:'Supermercados',en:'Supermarkets'}, dist:'6,8 km', c:40},
+  {date:'10/03/2026', order:'#8688', store:'Burger King',  em:'🍔', vert:{pt:'Restaurantes',es:'Restaurantes',en:'Restaurants'}, dist:'2,1 km', c:10},
+];
+
+const multipliers = [
+  {em:'🍔', name:{pt:'Restaurante',es:'Restaurante',en:'Restaurant'}, mult:'1x', cls:'', c:10},
+  {em:'🛒', name:{pt:'Supermercado (1–10 itens)',es:'Supermercado (1–10 ítems)',en:'Supermarket (1–10 items)'}, mult:'1x', cls:'', c:10},
+  {em:'🛒', name:{pt:'Supermercado (11–20 itens)',es:'Supermercado (11–20 ítems)',en:'Supermarket (11–20 items)'}, mult:'2x', cls:'x2', c:20},
+  {em:'🛒', name:{pt:'Supermercado (20+ itens)',es:'Supermercado (20+ ítems)',en:'Supermarket (20+ items)'}, mult:'4x', cls:'x4', c:40},
+  {em:'💊', name:{pt:'Farmácia',es:'Farmacia',en:'Pharmacy'}, mult:'1x', cls:'', c:10},
+  {em:'⚡', name:{pt:'Turbo',es:'Turbo',en:'Turbo'}, mult:'1x', cls:'', c:10},
+  {em:'🍷', name:{pt:'Licores',es:'Licores',en:'Liquor'}, mult:'1x', cls:'', c:10},
+  {em:'🐾', name:{pt:'Lojas de Pets',es:'Mascotas',en:'Pet Stores'}, mult:'1x', cls:'', c:10},
+];
+
+const prodCreditos = [
+  {em:'💳', name:{pt:'R$ 10 em créditos',es:'$ 10 en créditos',en:'$10 in credits'}, desc:{pt:'Use no app Rappi',es:'Úsalo en Rappi',en:'Use on Rappi app'}, price:100},
+  {em:'💳', name:{pt:'R$ 25 em créditos',es:'$ 25 en créditos',en:'$25 in credits'}, desc:{pt:'Use no app Rappi',es:'Úsalo en Rappi',en:'Use on Rappi app'}, price:240},
+  {em:'💳', name:{pt:'R$ 50 em créditos',es:'$ 50 en créditos',en:'$50 in credits'}, desc:{pt:'Use no app Rappi',es:'Úsalo en Rappi',en:'Use on Rappi app'}, price:450},
+  {em:'💳', name:{pt:'R$ 100 em créditos',es:'$ 100 en créditos',en:'$100 in credits'}, desc:{pt:'Use no app Rappi',es:'Úsalo en Rappi',en:'Use on Rappi app'}, price:850},
+];
+
+const prodEdu = [
+  {em:'🇬🇧', name:{pt:'Curso de Inglês',es:'Curso de Inglés',en:'English Course'}, desc:{pt:'Do básico ao avançado, certificado internacional',es:'Del básico al avanzado, certificado internacional',en:'Basic to advanced, international certificate'}, price:500},
+  {em:'🚗', name:{pt:'Direção Defensiva',es:'Conducción Defensiva',en:'Defensive Driving'}, desc:{pt:'Certificado obrigatório, online e flexível',es:'Certificado obligatorio, online y flexible',en:'Required certificate, online & flexible'}, price:300},
+  {em:'📖', name:{pt:'Curso de Português',es:'Curso de Portugués',en:'Portuguese Course'}, desc:{pt:'Gramática e comunicação profissional',es:'Gramática y comunicación profesional',en:'Grammar and professional communication'}, price:300},
+  {em:'🔧', name:{pt:'Técnico em Logística',es:'Técnico en Logística',en:'Logistics Technician'}, desc:{pt:'Curso técnico reconhecido pelo MEC',es:'Curso técnico reconocido',en:'Recognized technical course'}, price:1200},
+  {em:'🎓', name:{pt:'Faculdade EAD — 1 mês',es:'Universidad EAD — 1 mes',en:'Online Degree — 1 month'}, desc:{pt:'Mensalidade de qualquer curso EAD parceiro',es:'Mensualidad de cualquier curso EAD asociado',en:'Monthly fee for any partner online degree'}, price:2000},
+];
+
+const prodEquip = [
+  {em:'🎒', name:{pt:'Bag Térmica Premium',es:'Bolsa Térmica Premium',en:'Premium Thermal Bag'}, desc:{pt:'Capacidade 45L, material impermeável',es:'Capacidad 45L, material impermeable',en:'45L capacity, waterproof'}, price:800},
+  {em:'📦', name:{pt:'Baú para Moto',es:'Baúl para Moto',en:'Motorcycle Box'}, desc:{pt:'45L rígido, trava de segurança inclusa',es:'45L rígido, cerradura de seguridad',en:'45L hard case, security lock'}, price:1200},
+  {em:'🧥', name:{pt:'Jaqueta Impermeável Rappi',es:'Chaqueta Impermeable Rappi',en:'Rappi Waterproof Jacket'}, desc:{pt:'Refletiva, resistente à chuva',es:'Reflectiva, resistente a la lluvia',en:'Reflective, rain-resistant'}, price:600},
+  {em:'⛑️', name:{pt:'Capacete Certificado',es:'Casco Certificado',en:'Certified Helmet'}, desc:{pt:'Certificação INMETRO, viseira anti-UV',es:'Certificación, visera anti-UV',en:'Certified, anti-UV visor'}, price:1500},
+  {em:'🧤', name:{pt:'Luva de Entrega',es:'Guante de Entrega',en:'Delivery Glove'}, desc:{pt:'Proteção para longas jornadas',es:'Protección para largas jornadas',en:'Protection for long shifts'}, price:200},
+];
+
+const vehicles = [
+  {em:'🚲', name:{pt:'Bicicleta Convencional',es:'Bicicleta Convencional',en:'Conventional Bicycle'}, sub:{pt:'Ideal para curtas distâncias',es:'Ideal para cortas distancias',en:'Ideal for short distances'}, price:8000, fin:null},
+  {em:'⚡🚲', name:{pt:'Bicicleta Elétrica',es:'Bicicleta Eléctrica',en:'Electric Bicycle'}, sub:{pt:'Autonomia 60km, carregamento 3h',es:'Autonomía 60km, carga 3h',en:'60km range, 3h charging'}, price:15000, fin:{entrada:3000, parcelas:12, valor:120}},
+  {em:'🏍️', name:{pt:'Moto 110cc',es:'Moto 110cc',en:'Motorcycle 110cc'}, sub:{pt:'Econômica, fácil de manobrar',es:'Económica, fácil de maniobrar',en:'Economical, easy to maneuver'}, price:25000, fin:{entrada:5000, parcelas:24, valor:250}},
+  {em:'⚡🏍️', name:{pt:'Moto Elétrica',es:'Moto Eléctrica',en:'Electric Motorcycle'}, sub:{pt:'Zero emissões, autonomia 80km',es:'Cero emisiones, autonomía 80km',en:'Zero emissions, 80km range'}, price:30000, fin:{entrada:5000, parcelas:36, valor:300}},
+];
+
+// ============================================================
+// I18N
+// ============================================================
+const i18n = {
+pt:{
+  login_title:'Bem-vindo, entregador!', login_sub:'Acesse sua conta para ver seus RappiCoins',
+  login_phone:'Telefone ou e-mail', login_pass:'Senha', login_btn:'Entrar',
+  login_forgot:'Esqueci minha senha', login_demo:'Demo: qualquer usuário/senha funciona',
+  logout:'Sair',
+  tab_inicio:'🏠 Início', tab_juntar:'💰 Como Juntar', tab_loja:'🏪 Loja de Resgates',
+  s1_badge:'🎓 Parceiro Educacional', s1_title:'Faculdade com desconto exclusivo', s1_sub:'Mensalidade reduzida + flexibilidade de horário para entregadores Rappi.', s1_cta:'Saiba mais',
+  s2_badge:'💳 Parceiro Financeiro', s2_title:'Finance sua moto com as melhores taxas', s2_sub:'Use seus RappiCoins como entrada. Aprovação rápida, sem burocracia.', s2_cta:'Simular agora',
+  s3_badge:'🌍 Curso de Idiomas', s3_title:'Aprenda inglês e avance na carreira', s3_sub:'Certificado internacional reconhecido. Estude no seu ritmo.', s3_cta:'Começar grátis',
+  stat_coins:'RappiCoins disponíveis', stat_deliveries:'Total de entregas', stat_month:'Coins este mês',
+  rank_label:'🏆 Ranking da semana', rank_sub:'de 1.284 entregadores na sua região', rank_badge:'↑ Subiu 12 posições hoje',
+  goal_label:'Meta do dia', goal_of:'de 10', goal_sub:'+20 coins ao completar!',
+  badges_label:'Suas conquistas', b1:'7 dias seguidos', b2:'Super Rápido', b3:'Top Avaliado', b4:'Diamante', b5:'100 entregas',
+  prog_title:'Nível atual', tier_b:'Bronze', tier_s:'Prata ✓', tier_g:'Ouro', tier_d:'Diamante',
+  prog_text:'1.250 / 2.000 coins para Ouro',
+  hist_title:'Histórico de entregas', th_date:'Data', th_order:'Pedido', th_store:'Loja', th_vert:'Vertical', th_dist:'Dist.', th_coins:'Coins',
+  j_title:'Aprenda a juntar RappiCoins! 🪙', j_sub:'A cada entrega completa você acumula moedas. Algumas categorias valem até 4x mais!',
+  j_rule:'1 entrega = 10 RappiCoins (base)', j_mult_title:'Sistema de Multiplicadores',
+  j_note:'💡 Supermercados com muitos itens recebem multiplicador maior pela complexidade do picking.',
+  l_creditos:'RappiCréditos', l_edu:'Educação', l_equip:'Equipamentos de Trabalho', l_veic:'Veículos',
+  btn_resgate:'Resgatar', btn_prize:'🏆 Resgatar', btn_finance:'💳 Financiar',
+  m_cancel:'Cancelar', m_confirm:'Confirmar',
+  m_resgate_title:'Confirmar resgate', m_resgate_ok:'Você tem {coins} coins. Deseja usar {price} coins para resgatar {name}?',
+  m_insuf_title:'Coins insuficientes', m_insuf_text:'Você tem apenas {coins} coins. Para resgatar {name} são necessários {price} coins.',
+  toast:'Resgate realizado! 🎉',
+  fin_title:'Simulação de Financiamento', fin_sub:'Use seus RappiCoins como entrada e financie o restante com nossos parceiros bancários.',
+  fin_opt:'Opção', fin_entrada:'Entrada (coins)', fin_parcelas:'Parcelas', fin_valor:'Valor/mês', fin_interest:'Tenho interesse!',
+  mult_coins:'+{c} coins', badge_prize:'Grande Prêmio',
+  help_title:'Central de Ajuda', help_close:'Fechar',
+  help_html:`<h3>🪙 O que são RappiCoins?</h3><p>RappiCoins são moedas virtuais que você ganha a cada entrega realizada. Quanto mais você entrega, mais coins acumula para trocar por benefícios incríveis.</p><h3>📦 Como ganhar mais coins?</h3><ul><li>Entregas de Supermercado com 20+ itens valem 4x mais</li><li>Complete a meta diária para ganhar bônus de +20 coins</li><li>Mantenha a sequência de dias ativos para desbloquear conquistas</li></ul><h3>🏪 Como resgatar?</h3><p>Vá na aba "Loja de Resgates", escolha um produto e clique em Resgatar. O saldo é debitado automaticamente.</p><h3>💳 Como funciona o financiamento?</h3><p>Para veículos, você pode usar coins como entrada e financiar o restante com nossos parceiros bancários.</p><div class="help-contact"><p>📞 Suporte: 0800 591 7776</p><span>Disponível 24h — todos os dias</span></div>`,
+},
+es:{
+  login_title:'¡Bienvenido, repartidor!', login_sub:'Accede a tu cuenta para ver tus RappiCoins',
+  login_phone:'Teléfono o correo', login_pass:'Contraseña', login_btn:'Ingresar',
+  login_forgot:'Olvidé mi contraseña', login_demo:'Demo: cualquier usuario/contraseña funciona',
+  logout:'Salir',
+  tab_inicio:'🏠 Inicio', tab_juntar:'💰 Cómo Juntar', tab_loja:'🏪 Tienda de Canjes',
+  s1_badge:'🎓 Socio Educativo', s1_title:'Universidad con descuento exclusivo', s1_sub:'Mensualidad reducida + horario flexible para repartidores Rappi.', s1_cta:'Saber más',
+  s2_badge:'💳 Socio Financiero', s2_title:'Financia tu moto con las mejores tasas', s2_sub:'Usa tus RappiCoins como cuota inicial. Aprobación rápida.', s2_cta:'Simular ahora',
+  s3_badge:'🌍 Curso de Idiomas', s3_title:'Aprende inglés y avanza en tu carrera', s3_sub:'Certificado internacional reconocido. Estudia a tu ritmo.', s3_cta:'Empezar gratis',
+  stat_coins:'RappiCoins disponibles', stat_deliveries:'Total de entregas', stat_month:'Coins este mes',
+  rank_label:'🏆 Ranking semanal', rank_sub:'de 1.284 repartidores en tu región', rank_badge:'↑ Subió 12 posiciones hoy',
+  goal_label:'Meta del día', goal_of:'de 10', goal_sub:'¡+20 coins al completar!',
+  badges_label:'Tus logros', b1:'7 días seguidos', b2:'Super Rápido', b3:'Top Valorado', b4:'Diamante', b5:'100 entregas',
+  prog_title:'Nivel actual', tier_b:'Bronce', tier_s:'Plata ✓', tier_g:'Oro', tier_d:'Diamante',
+  prog_text:'1.250 / 2.000 coins para el nivel Oro',
+  hist_title:'Historial de entregas', th_date:'Fecha', th_order:'Pedido', th_store:'Tienda', th_vert:'Vertical', th_dist:'Dist.', th_coins:'Coins',
+  j_title:'¡Aprende a juntar RappiCoins! 🪙', j_sub:'Por cada entrega completa acumulas monedas. ¡Algunas categorías valen hasta 4x más!',
+  j_rule:'1 entrega = 10 RappiCoins (base)', j_mult_title:'Sistema de Multiplicadores',
+  j_note:'💡 Los supermercados con muchos ítems reciben un multiplicador mayor por la complejidad del picking.',
+  l_creditos:'RappiCréditos', l_edu:'Educación', l_equip:'Equipos de Trabajo', l_veic:'Vehículos',
+  btn_resgate:'Canjear', btn_prize:'🏆 Canjear', btn_finance:'💳 Financiar',
+  m_cancel:'Cancelar', m_confirm:'Confirmar',
+  m_resgate_title:'Confirmar canje', m_resgate_ok:'Tienes {coins} coins. ¿Usar {price} coins para canjear {name}?',
+  m_insuf_title:'Coins insuficientes', m_insuf_text:'Solo tienes {coins} coins. Para canjear {name} necesitas {price} coins.',
+  toast:'¡Canje realizado! 🎉',
+  fin_title:'Simulación de Financiamiento', fin_sub:'Usa tus RappiCoins como cuota inicial y financia el resto con nuestros socios bancarios.',
+  fin_opt:'Opción', fin_entrada:'Entrada (coins)', fin_parcelas:'Cuotas', fin_valor:'Valor/mes', fin_interest:'¡Me interesa!',
+  mult_coins:'+{c} coins', badge_prize:'Gran Premio',
+  help_title:'Centro de Ayuda', help_close:'Cerrar',
+  help_html:`<h3>🪙 ¿Qué son los RappiCoins?</h3><p>Los RappiCoins son monedas virtuales que ganas con cada entrega. Cuanto más entregas, más coins acumulas para canjear por beneficios increíbles.</p><h3>📦 ¿Cómo ganar más coins?</h3><ul><li>Entregas de Supermercado con 20+ ítems valen 4x más</li><li>Completa la meta diaria para ganar +20 coins de bono</li><li>Mantén la racha de días activos para desbloquear logros</li></ul><h3>🏪 ¿Cómo canjear?</h3><p>Ve a "Tienda de Canjes", elige un producto y haz clic en Canjear.</p><h3>💳 ¿Cómo funciona el financiamiento?</h3><p>Para vehículos, puedes usar coins como cuota inicial y financiar el resto con nuestros socios bancarios.</p><div class="help-contact"><p>📞 Soporte: 0800 591 7776</p><span>Disponible 24h — todos los días</span></div>`,
+},
+en:{
+  login_title:'Welcome, delivery partner!', login_sub:'Sign in to view your RappiCoins',
+  login_phone:'Phone or email', login_pass:'Password', login_btn:'Sign In',
+  login_forgot:'Forgot my password', login_demo:'Demo: any username/password works',
+  logout:'Sign Out',
+  tab_inicio:'🏠 Home', tab_juntar:'💰 How to Earn', tab_loja:'🏪 Rewards Store',
+  s1_badge:'🎓 Educational Partner', s1_title:'University with exclusive discount', s1_sub:'Reduced tuition + flexible schedule for Rappi delivery partners.', s1_cta:'Learn more',
+  s2_badge:'💳 Financial Partner', s2_title:'Finance your motorcycle at the best rates', s2_sub:'Use your RappiCoins as a down payment. Quick approval.', s2_cta:'Simulate now',
+  s3_badge:'🌍 Language Course', s3_title:'Learn English and advance your career', s3_sub:'Internationally recognized certificate. Study at your own pace.', s3_cta:'Start free',
+  stat_coins:'Available RappiCoins', stat_deliveries:'Total deliveries', stat_month:'Coins this month',
+  rank_label:'🏆 Weekly ranking', rank_sub:'out of 1,284 delivery partners in your area', rank_badge:'↑ Up 12 positions today',
+  goal_label:"Today's goal", goal_of:'of 10', goal_sub:'+20 coins when you complete it!',
+  badges_label:'Your achievements', b1:'7-day streak', b2:'Super Fast', b3:'Top Rated', b4:'Diamond', b5:'100 deliveries',
+  prog_title:'Current level', tier_b:'Bronze', tier_s:'Silver ✓', tier_g:'Gold', tier_d:'Diamond',
+  prog_text:'1,250 / 2,000 coins to reach Gold',
+  hist_title:'Delivery history', th_date:'Date', th_order:'Order', th_store:'Store', th_vert:'Vertical', th_dist:'Dist.', th_coins:'Coins',
+  j_title:'Learn how to earn RappiCoins! 🪙', j_sub:'Every completed delivery earns you coins. Some categories are worth up to 4x more!',
+  j_rule:'1 delivery = 10 RappiCoins (base)', j_mult_title:'Multiplier System',
+  j_note:'💡 Supermarkets with many items receive a higher multiplier due to picking complexity.',
+  l_creditos:'RappiCredits', l_edu:'Education', l_equip:'Work Equipment', l_veic:'Vehicles',
+  btn_resgate:'Redeem', btn_prize:'🏆 Redeem', btn_finance:'💳 Finance',
+  m_cancel:'Cancel', m_confirm:'Confirm',
+  m_resgate_title:'Confirm redemption', m_resgate_ok:'You have {coins} coins. Use {price} coins to redeem {name}?',
+  m_insuf_title:'Insufficient coins', m_insuf_text:'You only have {coins} coins. To redeem {name} you need {price} coins.',
+  toast:'Redemption successful! 🎉',
+  fin_title:'Financing Simulation', fin_sub:'Use your RappiCoins as a down payment and finance the rest with our banking partners.',
+  fin_opt:'Option', fin_entrada:'Down payment (coins)', fin_parcelas:'Installments', fin_valor:'Value/mo', fin_interest:"I'm interested!",
+  mult_coins:'+{c} coins', badge_prize:'Grand Prize',
+  help_title:'Help Center', help_close:'Close',
+  help_html:`<h3>🪙 What are RappiCoins?</h3><p>RappiCoins are virtual coins you earn with each delivery. The more you deliver, the more coins you accumulate to exchange for amazing benefits.</p><h3>📦 How to earn more coins?</h3><ul><li>Supermarket deliveries with 20+ items are worth 4x more</li><li>Complete your daily goal to earn a +20 coin bonus</li><li>Maintain your active day streak to unlock achievements</li></ul><h3>🏪 How to redeem?</h3><p>Go to the Rewards Store, choose a product and click Redeem.</p><h3>💳 How does financing work?</h3><p>For vehicles, you can use coins as a down payment and finance the rest with our banking partners.</p><div class="help-contact"><p>📞 Support: 0800 591 7776</p><span>Available 24h — every day</span></div>`,
+}};
+
+function tr(key, vars) {
+  let s = (i18n[lang]||i18n.pt)[key] || key;
+  if(vars) Object.entries(vars).forEach(([k,v])=>{ s=s.replace('{'+k+'}',v); });
+  return s;
+}
+
+// ============================================================
+// LANGUAGE
+// ============================================================
+function applyLang(l) {
+  lang = l;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(i18n[l]&&i18n[l][k]!==undefined) el.textContent=i18n[l][k];
+  });
+}
+function setLang(l) {
+  applyLang(l);
+  document.querySelectorAll('.lang-btn').forEach(b=>{ b.classList.toggle('active', b.textContent===l.toUpperCase()); });
+  document.getElementById('headerName').textContent=names[l];
+  renderHistory(); renderMultipliers(); renderStore();
+}
+function loginSetLang(l) {
+  applyLang(l);
+  document.querySelectorAll('.login-lang button').forEach(b=>{ b.classList.toggle('active', b.textContent===l.toUpperCase()); });
+  document.querySelectorAll('.lang-btn').forEach(b=>{ b.classList.toggle('active', b.textContent===l.toUpperCase()); });
+}
+
+// ============================================================
+// LOGIN / LOGOUT
+// ============================================================
+function doLogin() {
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  renderHistory(); renderMultipliers(); renderStore(); startCarousel();
+}
+function doLogout() {
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  clearInterval(carTimer);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&document.getElementById('loginScreen').style.display!=='none') doLogin(); });
+
+// ============================================================
+// TABS
+// ============================================================
+function showTab(tab) {
+  const map = {inicio:'Inicio', juntar:'Juntar', loja:'Loja'};
+  Object.keys(map).forEach(t=>{
+    document.getElementById('pane'+map[t]).style.display=t===tab?'block':'none';
+    document.getElementById('tb'+map[t]).classList.toggle('active',t===tab);
+  });
+}
+
+// ============================================================
+// CAROUSEL
+// ============================================================
+let carIdx=0, carTimer;
+function cGo(i) {
+  carIdx=i;
+  document.getElementById('cSlides').style.transform=`translateX(-${i*100}%)`;
+  document.querySelectorAll('.c-dot').forEach((d,j)=>d.classList.toggle('active',j===i));
+  clearInterval(carTimer); startCarousel();
+}
+function cMove(d){ cGo((carIdx+d+3)%3); }
+function startCarousel(){ carTimer=setInterval(()=>cMove(1),4000); }
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderHistory() {
+  document.getElementById('histTbody').innerHTML=history.map(h=>`
+    <tr>
+      <td>${h.date}</td><td style="font-weight:800">${h.order}</td><td>${h.store}</td>
+      <td><span class="v-badge">${h.em} ${h.vert[lang]}</span></td>
+      <td>${h.dist}</td><td class="coins-earned">+${h.c}</td>
+    </tr>`).join('');
+}
+function renderMultipliers() {
+  document.getElementById('multGrid').innerHTML=multipliers.map(m=>`
+    <div class="mult-card">
+      <div class="mult-icon">${m.em}</div>
+      <div class="mult-name">${m.name[lang]}</div>
+      <div class="mult-badge ${m.cls}">${m.mult}</div>
+      <div class="mult-coins">${tr('mult_coins',{c:m.c})}</div>
+    </div>`).join('');
+}
+
+let pendingResgate=null;
+const grids={'gridCreditos':prodCreditos,'gridEdu':prodEdu,'gridEquip':prodEquip};
+
+function renderStore() {
+  renderGrid('gridCreditos',prodCreditos);
+  renderGrid('gridEdu',prodEdu);
+  renderGrid('gridEquip',prodEquip);
+  renderVehicles();
+}
+function renderGrid(id, arr) {
+  document.getElementById(id).innerHTML=arr.map((p,i)=>`
+    <div class="prod-card">
+      <div class="prod-icon">${p.em}</div>
+      <div class="prod-name">${p.name[lang]}</div>
+      <div class="prod-desc">${p.desc[lang]}</div>
+      <div class="prod-price">🪙 ${p.price.toLocaleString()}</div>
+      <button class="btn-resgate" onclick="openResgate('${id}',${i})">${tr('btn_resgate')}</button>
+    </div>`).join('');
+}
+function renderVehicles() {
+  const rec={pt:'Recomendado',es:'Recomendado',en:'Recommended'}[lang];
+  document.getElementById('gridVeic').innerHTML=vehicles.map((v,i)=>`
+    <div class="vehicle-banner ${!v.fin?'gold-v':''}">
+      <div class="badge-prize">🏆 ${tr('badge_prize')}</div>
+      <div class="v-icon">${v.em}</div>
+      <div><div class="v-name">${v.name[lang]}</div><div class="v-sub">${v.sub[lang]}</div></div>
+      <div class="v-right">
+        <div class="v-price ${!v.fin?'gold':''}">🪙 ${v.price.toLocaleString()}</div>
+        <div class="v-btns">
+          <button class="btn-v pri" onclick="openResgateV(${i})">${tr('btn_prize')}</button>
+          ${v.fin?`<button class="btn-v sec" onclick="openFin(${i})">${tr('btn_finance')}</button>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ============================================================
+// RESGATE
+// ============================================================
+function openResgate(gridId, idx) {
+  const p=grids[gridId][idx];
+  openResgateItem(p.name[lang], p.price, p.em);
+}
+function openResgateV(i) { const v=vehicles[i]; openResgateItem(v.name[lang],v.price,v.em); }
+function openResgateItem(name, price, icon) {
+  pendingResgate={name,price};
+  document.getElementById('mIcon').textContent=icon;
+  const ok=coins>=price;
+  document.getElementById('mTitle').textContent=ok?tr('m_resgate_title'):tr('m_insuf_title');
+  document.getElementById('mText').textContent=ok
+    ?tr('m_resgate_ok',{coins:coins.toLocaleString(),price:price.toLocaleString(),name})
+    :tr('m_insuf_text',{coins:coins.toLocaleString(),price:price.toLocaleString(),name});
+  document.getElementById('mConfirm').disabled=!ok;
+  document.getElementById('modalResgate').style.display='flex';
+}
+function closeModal(){ document.getElementById('modalResgate').style.display='none'; pendingResgate=null; }
+function confirmResgate(){
+  if(!pendingResgate) return;
+  coins-=pendingResgate.price;
+  const f=coins.toLocaleString('pt-BR');
+  document.getElementById('headerCoins').textContent=f;
+  document.getElementById('statCoins').textContent=f;
+  closeModal(); showToast(tr('toast'));
+}
+document.getElementById('modalResgate').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeModal(); });
+
+// ============================================================
+// FINANCING
+// ============================================================
+function openFin(i) {
+  const v=vehicles[i], f=v.fin;
+  const rec={pt:'Recomendado',es:'Recomendado',en:'Recommended'}[lang];
+  document.getElementById('finTitle').textContent=tr('fin_title');
+  document.getElementById('finSub').textContent=tr('fin_sub');
+  document.getElementById('finTable').innerHTML=`
+    <thead><tr><th>${tr('fin_opt')}</th><th>${tr('fin_entrada')}</th><th>${tr('fin_parcelas')}</th><th>${tr('fin_valor')}</th></tr></thead>
+    <tbody>
+      <tr><td>${v.name[lang]}</td><td>🪙 ${f.entrada.toLocaleString()}</td><td>${f.parcelas}x</td><td>R$ ${f.valor}</td></tr>
+      <tr class="fin-highlight"><td>⭐ ${rec}</td><td>🪙 ${Math.round(f.entrada*1.5).toLocaleString()}</td><td>${Math.round(f.parcelas*.7)}x</td><td>R$ ${Math.round(f.valor*.85)}</td></tr>
+    </tbody>`;
+  document.getElementById('modalFin').style.display='flex';
+}
+function closeFin(){ document.getElementById('modalFin').style.display='none'; }
+document.getElementById('modalFin').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeFin(); });
+
+// ============================================================
+// HELP
+// ============================================================
+function openHelp(){
+  document.getElementById('helpContent').innerHTML=tr('help_html');
+  document.getElementById('modalHelp').style.display='flex';
+}
+function closeHelp(){ document.getElementById('modalHelp').style.display='none'; }
+document.getElementById('modalHelp').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeHelp(); });
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const old=document.getElementById('toastEl'); if(old) old.remove();
+  const t=document.createElement('div');
+  t.className='toast'; t.id='toastEl'; t.innerHTML='✅ '+msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.animation='tOut .3s ease forwards'; setTimeout(()=>t.remove(),300); },3000);
+}
+</script>
+</body>
+</html>
